@@ -15,6 +15,8 @@ export interface Prefs {
   weeklyGoal: number
   /** on starting a workout, add warm-up sets to the first heavy barbell or plate-loaded lift of each muscle */
   autoWarmup: boolean
+  /** rest after a warm-up set, in seconds (0 = no timer); one value for every exercise */
+  warmupRest: number
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -25,7 +27,8 @@ export const DEFAULT_PREFS: Prefs = {
   restNotify: false,
   lockScreen: false,
   weeklyGoal: 3,
-  autoWarmup: true
+  autoWarmup: true,
+  warmupRest: 30
 }
 
 const KEY = 'gymlog:prefs'
@@ -58,3 +61,6 @@ export const usePrefs = create<PrefsState>((set, get) => ({
 }))
 
 export const getPrefs = (): Prefs => usePrefs.getState()
+
+/** choices for the rest after a warm-up set (Settings and the rest-time sheet) */
+export const WARMUP_RESTS = [0, 15, 30, 45, 60]

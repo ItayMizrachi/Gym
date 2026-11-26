@@ -28,7 +28,7 @@ import { HowToBody } from '../components/ExerciseHowTo'
 import { KeypadProvider, KpField, useKeypadMode } from '../components/Keypad'
 import { CoachMarks, CoachStep } from '../components/CoachMarks'
 import { liveIntensity, muscleSets, MuscleRow, sessionVolume } from '../lib/muscles'
-import { usePrefs } from '../lib/prefs'
+import { usePrefs, WARMUP_RESTS } from '../lib/prefs'
 import '../styles/workout-flow.css'
 import '../styles/workout-live.css'
 import '../styles/workout-premium.css'
@@ -512,7 +512,7 @@ function ExerciseCard({
     setPop({ id: s.id, pr: isPR })
     // every logged set starts the rest timer, supersets included (the owner's call: going straight on is one tap on Skip).
     // The screen never scrolls by itself after a set is logged (owner, 2026-11-19: it moved under the lifter's thumb).
-    startRest(s.kind === 'warmup' ? 30 : se.rest_sec, nextSetLabel(useStore.getState().db.sessions.find((x) => x.id === session.id) ?? session, index))
+    startRest(s.kind === 'warmup' ? usePrefs.getState().warmupRest : se.rest_sec, nextSetLabel(useStore.getState().db.sessions.find((x) => x.id === session.id) ?? session, index))
   }
 
   function switchMachine() {
@@ -1512,6 +1512,30 @@ function RestEditor({ value, onSet }: { value: number; onSet: (sec: number) => v
   )
 }
 
+/** rest after a warm-up set, for every exercise (the same setting as in Settings → Workout) */
+function WarmupRestPicker() {
+  const warmupRest = usePrefs((p) => p.warmupRest)
+  const setPrefs = usePrefs((p) => p.setPrefs)
+  return (
+    <div className="wr-pick">
+      <div className="wr-pick-t">
+        <span className="wr-w" aria-hidden>
+          W
+        </span>
+        {t('After warm-up sets')}
+        <span className="muted">· {t('all exercises')}</span>
+      </div>
+      <div className="chips exo-presets wr-presets" role="group" aria-label={t('Rest after warm-up sets')}>
+        {WARMUP_RESTS.map((v) => (
+          <button key={v} className={`chip${warmupRest === v ? ' active' : ''}`} aria-pressed={warmupRest === v} onClick={() => setPrefs({ warmupRest: v })}>
+            {v === 0 ? t('Off') : fmtRest(v)}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function RestSheet({ name, value, onSet, onClose }: { name: string; value: number; onSet: (sec: number) => void; onClose: () => void }) {
   return (
     <Sheet title={t("Rest time")} onClose={onClose}>
@@ -1521,6 +1545,8 @@ function RestSheet({ name, value, onSet, onClose }: { name: string; value: numbe
           {t('After each set of')} <b style={{ color: 'var(--text)' }}>{splitName(name)[0]}</b>
         </div>
         <RestEditor value={value} onSet={onSet} />
+        {/* warm-up sets have their own, shorter rest: one setting for every exercise (also in Settings) */}
+        <WarmupRestPicker />
         <button className="btn primary block" onClick={onClose}>
           {t("Done")}
         </button>

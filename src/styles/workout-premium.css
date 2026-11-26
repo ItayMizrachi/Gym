@@ -291,3 +291,9 @@
 /* header numbers size to their content, so a long duration (1:05:12) does not run into the volume */
 :root .ls-strip { gap: 14px; }
 :root .ls-stat { flex: 1 1 auto; }
+
+/* rest-time sheet: the warm-up rest, one row of choices under the exercise's own rest */
+:root .wr-pick { display: flex; flex-direction: column; gap: 8px; padding-top: var(--s3); border-top: 1px solid var(--line-strong); }
+:root .wr-pick-t { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+:root .wr-w { width: 26px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--card3); color: var(--text-2); font-size: 12px; font-weight: 750; }
+:root .wr-presets { grid-template-columns: repeat(5, minmax(0, 1fr)); }

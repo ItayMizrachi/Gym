@@ -16,9 +16,9 @@ import { Confirm, PageHeader, Toggle } from '../components/ui'
 import { uid } from '../lib/uid'
 import { primeAudio, beep } from '../lib/beep'
 import { cloudConfigured } from '../lib/supabase'
-import { usePrefs } from '../lib/prefs'
+import { usePrefs, WARMUP_RESTS } from '../lib/prefs'
 import { notifyPermission, notifySupported, requestNotify } from '../lib/notify'
-import { fmtKg } from '../lib/format'
+import { fmtKg, fmtRest } from '../lib/format'
 import { plateColor } from '../lib/plates'
 import '../styles/workout-flow.css'
 import '../styles/programs-nav.css'
@@ -219,6 +219,17 @@ export default function SettingsPage() {
           })}
           {toggleRow(t('Log RPE'), t('Rate how hard each set felt, from 6 to 10'), prefs.showRpe, (v) => prefs.setPrefs({ showRpe: v }))}
           {toggleRow(t('Warm-up sets automatically'), t('Before the first heavy barbell or plate-loaded lift for each muscle'), prefs.autoWarmup, (v) => prefs.setPrefs({ autoWarmup: v }))}
+          <div>
+            <div>{t('Rest after warm-up sets')}</div>
+            <div className="small muted">{t('The timer after each warm-up set, for every exercise')}</div>
+            <div className="seg block set-seg" style={{ marginTop: 8 }} role="group" aria-label={t('Rest after warm-up sets')}>
+              {WARMUP_RESTS.map((v) => (
+                <button key={v} className={prefs.warmupRest === v ? 'on' : ''} aria-pressed={prefs.warmupRest === v} onClick={() => prefs.setPrefs({ warmupRest: v })}>
+                  {v === 0 ? t('Off') : v < 60 ? `${v}s` : fmtRest(v)}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <div>{t('Weight increase')}</div>
             <div className="small muted">{t("Suggested when you reach the top of the rep range on every work set")}</div>
