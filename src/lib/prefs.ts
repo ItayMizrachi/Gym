@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { BodyGoal } from './weightPace'
 
 /** Per-device workout preferences (kept in localStorage, like the other Settings flags). */
 export interface Prefs {
@@ -17,6 +18,8 @@ export interface Prefs {
   autoWarmup: boolean
   /** rest after a warm-up set, in seconds (0 = no timer); one value for every exercise */
   warmupRest: number
+  /** body weight goal for the pace indicator on Body */
+  bodyGoal: BodyGoal
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -28,7 +31,9 @@ export const DEFAULT_PREFS: Prefs = {
   lockScreen: false,
   weeklyGoal: 3,
   autoWarmup: true,
-  warmupRest: 30
+  warmupRest: 30,
+  // most people logging weight in a gym app are building; the owner is (2026-11-29). One tap changes it.
+  bodyGoal: 'gain'
 }
 
 const KEY = 'gymlog:prefs'

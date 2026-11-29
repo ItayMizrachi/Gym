@@ -141,3 +141,28 @@
 
 /* warm-up sheet: W as the same grey pill as in the set table */
 :root .wu-row .kind.warmup { width: 30px; height: 28px; border: 0; border-radius: 8px; background: var(--card3); color: var(--text-2); font-family: var(--body); font-size: 13px; font-weight: 750; }
+
+/* ---------- Body: weight pace against the goal (a small gauge) ---------- */
+:root .wp { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px 0 0; border-top: 1px solid var(--line); text-align: start; color: var(--text); background: none; }
+:root .wp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+:root .wp-status { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 650; }
+:root .wp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+:root .wp-status.ok { color: var(--ok); }
+:root .wp-status.ok .wp-dot { background: var(--ok); }
+:root .wp-status.warn { color: var(--accent); }
+:root .wp-status.warn .wp-dot { background: var(--accent); }
+:root .wp-status.bad { color: var(--danger-text); }
+:root .wp-status.bad .wp-dot { background: var(--danger); }
+:root .wp-goal { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted); }
+/* the bar always runs left (losing) to right (gaining), in Hebrew too */
+:root .wp-bar { position: relative; height: 8px; border-radius: 4px; background: var(--card2); direction: ltr; margin: 4px 0; }
+:root .wp-zone { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--ok-soft); box-shadow: inset 0 0 0 1px rgba(95, 207, 143, 0.35); }
+:root .wp-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--line-strong); border-radius: 1px; }
+:root .wp-mark { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid var(--card); background: var(--muted); }
+:root .wp-mark.ok { background: var(--ok); }
+:root .wp-mark.warn { background: var(--accent); }
+:root .wp-mark.bad { background: var(--danger); }
+:root .wp-line { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+:root .wp-line b { color: var(--text); }
+:root .wp-hint { font-size: 13px; color: var(--muted); line-height: 1.4; }
+:root .wp-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }

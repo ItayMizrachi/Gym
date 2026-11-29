@@ -9,6 +9,7 @@ import { fmtDate, fmtKg } from '../lib/format'
 import { nowIso, todayStr, uid } from '../lib/uid'
 import { PhotoCompare } from '../components/PhotoCompare'
 import { usePhotoDrag } from '../components/photoDrop'
+import { WeightPace } from '../components/WeightPace'
 import { weightNear } from '../lib/photos'
 import { PhotoTile, PhotoViewer } from '../components/PhotoViewer'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -270,6 +271,8 @@ export default function Body() {
                 <div className="l">{tr('trend')}</div>
               </div>
             </div>
+            {/* the weekly trend against the weight goal */}
+            <WeightPace rate={rate} bodyKg={avgNow ?? cur.weight_kg} />
           </div>
 
           <div className="card stack">
