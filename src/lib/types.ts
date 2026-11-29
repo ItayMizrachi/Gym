@@ -101,7 +101,13 @@ export interface Session {
   started_at: string
   finished_at: string | null
   notes: string
-  data: { exercises: SessionExercise[]; /** photo taken for this workout */ photo_path?: string | null }
+  data: {
+    exercises: SessionExercise[]
+    /** photo taken for this workout */
+    photo_path?: string | null
+    /** set for an activity outside the gym plan (climbing, a run…): see lib/activities.ts */
+    activity?: { kind: import('./activities').ActivityKind; minutes: number }
+  }
 }
 
 export interface Metric {

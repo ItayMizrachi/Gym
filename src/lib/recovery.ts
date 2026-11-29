@@ -1,6 +1,7 @@
 import type { DB } from './types'
 import { finishedSessions, muscleSetWeight } from './stats'
 import { sessionDate } from './pr'
+import { activityInfo } from './activities'
 
 /*
  * Muscle recovery: a simple, honest estimate of how much each muscle group was worked recently.
@@ -25,6 +26,13 @@ export function recoveryLoad(db: DB, now = new Date()): Record<string, number> {
     const t = new Date(sessionDate(s)).getTime()
     if (t < since || t > now.getTime()) continue
     const hours = (now.getTime() - t) / 3600_000
+    // an activity (climbing, a run…) loads the muscles it works, as a few hard sets each
+    if (s.data.activity) {
+      for (const [m, sets] of Object.entries(activityInfo(s.data.activity.kind).muscles)) {
+        const fade = Math.max(0, 1 - hours / recoveryHours(m))
+        if (fade) load[m] = (load[m] ?? 0) + sets * fade
+      }
+    }
     for (const ex of s.data.exercises) {
       const m = muscleOf.get(ex.exercise_id)
       if (!m || m === 'Other') continue

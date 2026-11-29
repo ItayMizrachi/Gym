@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { dateLocale, t as tr } from '../lib/i18n'
 import { useNavigate } from 'react-router-dom'
-import { BarChart3, ChevronDown, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { BarChart3, ChevronDown, ChevronRight, Plus, SlidersHorizontal, X } from 'lucide-react'
+import { ActivitySheet, ACTIVITY_ICON } from '../components/ActivitySheet'
+import { activityInfo, fmtDur } from '../lib/activities'
 import { useStore } from '../lib/store'
 import { sessionDate, sessionPRs } from '../lib/pr'
 import { Session } from '../lib/types'
@@ -28,6 +30,7 @@ export default function HistoryPage() {
   const db = useStore((s) => s.db)
   const [filter, setFilter] = useState<string>('all')
   const [picking, setPicking] = useState(false)
+  const [activityOpen, setActivityOpen] = useState(false)
   // months opened by hand (and "the rest of this month")
   const [toggled, setToggled] = useState<Set<string>>(new Set())
 
@@ -121,12 +124,27 @@ export default function HistoryPage() {
           <div className="w">{d.toLocaleDateString(dateLocale, { weekday: 'short' })}</div>
         </div>
         <div className="grow" style={{ minWidth: 0 }}>
-          <div className="hname ellipsis">{splitName(s.name)[0]}</div>
-          <div className="hmeta">
-            {fmtMinutes(m.minutes)} · {m.volume > 0 ? fmtVolume(m.volume) : tr(m.sets === 1 ? '{n} set' : '{n} sets', { n: m.sets })}
-          </div>
+          <div className="hname ellipsis">{s.data.activity ? tr(s.name) : splitName(s.name)[0]}</div>
+          {s.data.activity ? (
+            <div className="hmeta">
+              {fmtDur(s.data.activity.minutes)} · {tr(activityInfo(s.data.activity.kind).label)}
+            </div>
+          ) : (
+            <div className="hmeta">
+              {fmtMinutes(m.minutes)} · {m.volume > 0 ? fmtVolume(m.volume) : tr(m.sets === 1 ? '{n} set' : '{n} sets', { n: m.sets })}
+            </div>
+          )}
         </div>
         {s.data.photo_path && <Thumb path={s.data.photo_path} size={36} />}
+        {s.data.activity &&
+          (() => {
+            const Icon = ACTIVITY_ICON[s.data.activity.kind]
+            return (
+              <span className="ico-tile g" aria-hidden>
+                <Icon size={17} />
+              </span>
+            )
+          })()}
       </button>
     )
   }
@@ -144,6 +162,9 @@ export default function HistoryPage() {
             </div>
           )}
         </div>
+        <button className="btn icon" onClick={() => setActivityOpen(true)} aria-label={tr('Log an activity')}>
+          <Plus size={20} aria-hidden />
+        </button>
         {canFilter && (
           <button className={`btn icon${filter !== 'all' ? ' primary' : ''}`} onClick={() => setPicking(true)} aria-label={tr("Filter by workout")}>
             <SlidersHorizontal size={20} aria-hidden />
@@ -278,6 +299,7 @@ export default function HistoryPage() {
         </div>
       )}
 
+      {activityOpen && <ActivitySheet onClose={() => setActivityOpen(false)} />}
       {picking && (
         <Sheet title={tr("Show workouts")} onClose={() => setPicking(false)}>
           <div className="kind-list" role="radiogroup" aria-label={tr("Filter by workout")}>

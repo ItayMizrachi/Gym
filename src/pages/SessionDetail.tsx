@@ -24,6 +24,7 @@ import { renderShareCard, shareOrDownload } from '../lib/shareCard'
 import { workoutFromSession } from '../lib/planSync'
 import { nowIso } from '../lib/uid'
 import { SessionSet, Tracking, trackingOf } from '../lib/types'
+import { ActivityDetail } from '../components/ActivityDetail'
 import '../styles/insights.css'
 import '../styles/progress.css'
 
@@ -140,6 +141,8 @@ export default function SessionDetail() {
   const bodyKg = useMemo(() => latestBodyWeight(db), [db])
   const prev = useMemo(() => (s ? previousOfTemplate(db, s) : null), [db, s])
   if (!s) return <div className="card">{tr("Session not found.")} <button className="btn sm" onClick={() => nav('/history')}>{tr("History")}</button></div>
+  // an activity (climbing, a run…) has no sets: its own short page
+  if (s.data.activity) return <ActivityDetail s={s} />
 
   if (editing) return <SessionEditor session={s} onDone={() => setEditing(false)} />
 

@@ -2,7 +2,7 @@ import { daysFromName, daysLabel, plannedDays, todaysWorkout } from '../lib/plan
 import { lang, t, tm } from '../lib/i18n'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Play, Plus, Zap, ChevronRight, Sparkles, Flame, ArrowUp, ArrowDown, Dumbbell, Trophy, LayoutGrid, ChevronDown, Folder, MoreHorizontal, HelpCircle, BookOpen, PencilLine, Users, Copy, Trash2, Layers } from 'lucide-react'
+import { Play, Plus, Zap, ChevronRight, Sparkles, Flame, ArrowUp, ArrowDown, Dumbbell, Trophy, LayoutGrid, ChevronDown, Folder, MoreHorizontal, HelpCircle, BookOpen, PencilLine, Users, Copy, Trash2, Layers, Mountain } from 'lucide-react'
 import { useCoachRole } from '../lib/coach'
 import { upNext } from '../lib/upNext'
 import { WeeklyRecap } from '../components/WeeklyRecap'
@@ -42,6 +42,7 @@ import { WeekLine } from '../components/GoalRing'
 import { RecoveryLine } from '../components/RecoveryCard'
 import { StartChecklist } from '../components/StartChecklist'
 import { useAchievementToasts } from '../components/Achievements'
+import { ActivitySheet } from '../components/ActivitySheet'
 import '../styles/insights.css'
 import '../styles/programs-nav.css'
 import '../styles/home.css'
@@ -101,6 +102,7 @@ export default function Home() {
   const user = useStore((s) => s.user)
   const [renaming, setRenaming] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [activityOpen, setActivityOpen] = useState(false)
   /** the program 'Add a workout' was tapped in ('' = single workouts) */
   const [addTo, setAddTo] = useState('')
   /** the workout whose ⋯ menu is open, and one waiting for 'Delete?' */
@@ -380,8 +382,16 @@ export default function Home() {
               <ChevronRight size={18} aria-hidden className="muted" />
             </button>
           )}
+          {/* climbing, a run, a match: logged with a day and how long, shown in History */}
+          <button className="list-group list-row prog-others" onClick={() => setActivityOpen(true)}>
+            <span className="ico-tile g"><Mountain size={18} aria-hidden /></span>
+            <span className="grow">{t('Log an activity')}</span>
+            <span className="small muted">{t('Climbing, running…')}</span>
+            <ChevronRight size={18} aria-hidden className="muted" />
+          </button>
         </section>
       )}
+      {activityOpen && <ActivitySheet onClose={() => setActivityOpen(false)} />}
       {menuFor && (
         <Sheet title={menuFor.name} onClose={() => setMenuFor(null)}>
           <div className="list-group home-links">
