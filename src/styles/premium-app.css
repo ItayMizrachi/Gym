@@ -187,3 +187,32 @@
 :root .act-days .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 :root .act .exo-presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0; padding: 0; }
 :root .act .exo-presets .chip { justify-content: center; padding-inline: 0; font-size: 14px; }
+
+/* ---------- workout summary right after finishing ---------- */
+/* a compact confirmation: badge beside the title, not a tall block */
+:root .done-hero { flex-direction: row; align-items: center; text-align: start; gap: 14px; padding: 16px; border-top: 0; flex-wrap: wrap; }
+:root .done-hero .done-badge { width: 48px; height: 48px; margin: 0; box-shadow: 0 0 0 4px var(--ok-soft); flex: none; }
+:root .done-hero .done-title { font-size: 22px; }
+:root .done-hero > .done-title,
+:root .done-hero > .done-sub { flex: 1 1 calc(100% - 70px); }
+:root .done-hero { display: grid; grid-template-columns: 48px 1fr; column-gap: 14px; row-gap: 2px; }
+:root .done-hero .done-badge { grid-row: 1 / span 2; }
+:root .done-hero .chip { grid-column: 2; justify-self: start; margin-top: 4px !important; }
+/* the photo: a quiet row, not a big button */
+:root .sd-photo.bare .btn { justify-content: flex-start; min-height: 52px; padding: 0 var(--s4); background: var(--card); color: var(--text-2); font-weight: 600; }
+:root .sd-photo.bare .btn svg { color: var(--accent); }
+/* Done and Share: always at the bottom of the screen, above the tab bar */
+:root .sd-bar {
+  position: sticky;
+  bottom: calc(var(--nav-h) + var(--safe-b) + 10px);
+  z-index: 20;
+  display: flex;
+  gap: var(--s2);
+  padding: 8px;
+  margin: 0 -8px;
+  border-radius: 20px;
+  background: var(--card2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+:root .sd-bar .sd-done { flex: 1; min-height: 52px; font-size: 17px; border-radius: 14px; }
+:root .sd-bar .sd-share { width: 52px; height: 52px; border-radius: 14px; background: var(--card3); }

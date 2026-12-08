@@ -303,7 +303,7 @@ export default function SessionDetail() {
       {fresh && (
         <div className="card done-hero">
           <div className="done-badge">
-            <Check size={34} strokeWidth={3} />
+            <Check size={26} strokeWidth={3} />
           </div>
           <div className="done-title">{tr("Workout complete")}</div>
           <div className="done-sub">
@@ -321,10 +321,9 @@ export default function SessionDetail() {
         </div>
       )}
 
-      {/* the photo button right under the hero, so it is seen without scrolling */}
-      {photo}
-
+      {/* the numbers first, then the photo as one quiet row */}
       {stats}
+      {photo}
       <CoachNotes sessionId={s.id} />
 
       {prs.length > 0 && (
@@ -354,17 +353,6 @@ export default function SessionDetail() {
       {comparison}
 
       {muscles}
-
-      {fresh && (
-        <div className="row">
-          <button className="btn grow" onClick={share} disabled={sharing}>
-            <Share2 size={18} /> {sharing ? 'Preparing…' : 'Share'}
-          </button>
-          <button className="btn primary grow" onClick={() => nav('/', { replace: true })}>
-            {tr("Done")}
-          </button>
-        </div>
-      )}
 
       {s.data.exercises.map((e, i) => {
         const done = e.sets.filter((x) => x.done)
@@ -441,6 +429,17 @@ export default function SessionDetail() {
       <button className="btn ghost danger-text" onClick={() => setConfirm(true)}>
         <Trash2 size={16} /> {tr("Delete this workout")}
       </button>
+      {/* right after a workout: Done and Share sit at the bottom of the screen, always in reach */}
+      {fresh && (
+        <div className="sd-bar">
+          <button className="btn icon sd-share" onClick={share} disabled={sharing} aria-label={tr('Share summary')}>
+            <Share2 size={20} />
+          </button>
+          <button className="btn primary sd-done" onClick={() => nav('/', { replace: true })}>
+            {tr("Done")}
+          </button>
+        </div>
+      )}
       {confirm && (
         <Confirm
           title={tr("Delete this workout from history?")}
