@@ -189,6 +189,8 @@ export interface HistoryPoint {
   topWeight: number
   bestE1rm: number
   volume: number
+  /** the work sets (weight × reps), for goals counted in reps at a weight */
+  sets?: { weight: number; reps: number }[]
 }
 
 /** One point per session for charts. */
@@ -204,7 +206,8 @@ export function exerciseHistory(db: DB, exerciseId: string): HistoryPoint[] {
       date: sessionDate(s),
       topWeight: Math.max(0, ...elig.map((x) => x.weight)),
       bestE1rm: Math.max(0, ...elig.map((x) => e1rm(x.weight, x.reps!))),
-      volume: done.reduce((a, x) => a + x.weight * (x.reps ?? 0), 0)
+      volume: done.reduce((a, x) => a + x.weight * (x.reps ?? 0), 0),
+      sets: elig.map((x) => ({ weight: x.weight, reps: x.reps! }))
     })
   }
   return pts.sort((a, b) => a.date.localeCompare(b.date))

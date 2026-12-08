@@ -79,14 +79,23 @@ export function useGoals(): Goal[] {
 const DAY = 86400000
 const WINDOW = 70 * DAY
 
+/** above this many reps the estimated 1RM stops meaning anything: such a goal is "this many reps at this weight" */
+export const REP_GOAL_FROM = 13
+
+/** best reps in one set at the goal weight or more, in one workout */
+const repsAt = (h: HistoryPoint, weight: number) => (h.sets ?? []).reduce((m, s) => (s.weight >= weight - 1e-9 ? Math.max(m, s.reps) : m), 0)
+
 export function goalView(goal: Goal, hist: HistoryPoint[], now = new Date()): GoalView {
-  const target = e1rm(goal.weight, goal.reps)
-  const current = hist.reduce((m, h) => Math.max(m, h.bestE1rm), 0)
+  // strength goals (100 kg × 5) compare in estimated 1RM; endurance goals (20 kg × 20) count reps at that weight
+  const byReps = goal.reps >= REP_GOAL_FROM
+  const value = (h: HistoryPoint) => (byReps ? repsAt(h, goal.weight) : h.bestE1rm)
+  const target = byReps ? goal.reps : e1rm(goal.weight, goal.reps)
+  const current = hist.reduce((m, h) => Math.max(m, value(h)), 0)
   const reached = current >= target - 1e-9
   const pct = target > 0 ? Math.min(1, current / target) : 0
   let eta: Date | null = null
   if (!reached) {
-    const pts = hist.filter((h) => h.bestE1rm > 0 && now.getTime() - new Date(h.date).getTime() <= WINDOW).map((h) => ({ x: new Date(h.date).getTime() / DAY, y: h.bestE1rm }))
+    const pts = hist.filter((h) => value(h) > 0 && now.getTime() - new Date(h.date).getTime() <= WINDOW).map((h) => ({ x: new Date(h.date).getTime() / DAY, y: value(h) }))
     if (pts.length >= 3) {
       const n = pts.length
       const mx = pts.reduce((a, p) => a + p.x, 0) / n
