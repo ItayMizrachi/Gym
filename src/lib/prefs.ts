@@ -20,6 +20,8 @@ export interface Prefs {
   warmupRest: number
   /** body weight goal for the pace indicator on Body */
   bodyGoal: BodyGoal
+  /** the progress photo (metric id) shown see-through in the guided camera */
+  bodyRefPhoto: string | null
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -33,7 +35,8 @@ export const DEFAULT_PREFS: Prefs = {
   autoWarmup: true,
   warmupRest: 30,
   // most people logging weight in a gym app are building; the owner is (2026-11-29). One tap changes it.
-  bodyGoal: 'gain'
+  bodyGoal: 'gain',
+  bodyRefPhoto: null
 }
 
 const KEY = 'gymlog:prefs'

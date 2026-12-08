@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { dateLocale, t as tr } from '../lib/i18n'
-import { Camera, Plus, Ruler, Scale, Trash2 } from 'lucide-react'
+import { Camera, Plus, Ruler, Scale, ScanLine, Trash2 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { Metric } from '../lib/types'
 import { LineChart } from '../components/Chart'
@@ -10,6 +10,7 @@ import { nowIso, todayStr, uid } from '../lib/uid'
 import { PhotoCompare } from '../components/PhotoCompare'
 import { usePhotoDrag } from '../components/photoDrop'
 import { WeightPace } from '../components/WeightPace'
+import { GuidedCamera } from '../components/GuidedCamera'
 import { weightNear } from '../lib/photos'
 import { PhotoTile, PhotoViewer } from '../components/PhotoViewer'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -52,6 +53,7 @@ export function EntrySheet({ entry, onClose, measuresOpen = false }: { entry: Me
   const [weight, setWeight] = useState<number | null>(entry?.weight_kg ?? metrics.slice().sort((a, b) => b.date.localeCompare(a.date))[0]?.weight_kg ?? null)
   const [note, setNote] = useState(entry?.note ?? '')
   const [photo, setPhoto] = useState<string | null>(entry?.photo_path ?? null)
+  const [guided, setGuided] = useState(false)
   const [measures, setMeasures] = useState<MeasureValues>(entry?.measures ?? {})
   const [showMeasures, setShowMeasures] = useState(measuresOpen || !!cleanMeasures(entry?.measures ?? {}))
   const [confirm, setConfirm] = useState(false)
@@ -103,6 +105,23 @@ export function EntrySheet({ entry, onClose, measuresOpen = false }: { entry: Me
           {tr("Note")}
           <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="morning, after breakfast, flexed…" />
         </label>
+        {/* the camera with the guide photo over it: the same spot and angle every time */}
+        {!photo && (
+          <button className="btn block gc-open" onClick={() => setGuided(true)}>
+            <ScanLine size={18} aria-hidden /> {tr('Camera with guide')}
+          </button>
+        )}
+        {guided && (
+          <GuidedCamera
+            onClose={() => setGuided(false)}
+            onUse={async (blob) => {
+              if (!repo) return
+              const p = await repo.uploadImage(blob, 'body')
+              if (photo && photo !== original) void repo.deleteImage(photo)
+              setPhoto(p)
+            }}
+          />
+        )}
         <ImageField path={photo} folder="body" onChange={(p) => {
           // a photo uploaded earlier in this same sheet is replaced: remove it now, the saved one stays until Save
           if (photo && photo !== original) void repo?.deleteImage(photo)

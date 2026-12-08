@@ -216,3 +216,29 @@
 }
 :root .sd-bar .sd-done { flex: 1; min-height: 52px; font-size: 17px; border-radius: 14px; }
 :root .sd-bar .sd-share { width: 52px; height: 52px; border-radius: 14px; background: var(--card3); }
+
+/* ---------- Body: camera with a guide photo (full screen, black, the 3:4 frame centred) ---------- */
+:root .gc { position: fixed; inset: 0; z-index: 120; background: var(--bg); display: flex; flex-direction: column; padding: calc(var(--safe-t) + 8px) 12px calc(var(--safe-b) + 12px); gap: 10px; color: var(--text); }
+:root .gc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+:root .gc-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: var(--text); }
+:root .gc-ref { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 36px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--text); font-size: 14px; font-weight: 600; }
+:root .gc-frame { position: relative; flex: 1; min-height: 0; aspect-ratio: 3 / 4; max-width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; background: var(--bg2); align-self: center; height: 100%; }
+:root .gc-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+:root .gc-media.mirror { transform: scaleX(-1); }
+:root .gc-ghost { pointer-events: none; mix-blend-mode: normal; }
+:root .gc-error { position: absolute; inset: auto 16px 16px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.7); font-size: 14px; line-height: 1.4; }
+:root .gc-bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+:root .gc-op { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 360px; font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+:root .gc-op input { flex: 1; accent-color: var(--accent); }
+:root .gc-shutter { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--bg); box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px rgba(255, 255, 255, 0.6); }
+:root .gc-shutter:active { transform: scale(0.94); }
+:root .gc-shutter:disabled { opacity: 0.4; }
+:root .gc-actions { display: flex; gap: 8px; width: 100%; }
+:root .gc-actions .btn { flex: 1; min-height: 52px; font-size: 17px; }
+:root .gc-retake { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+:root .gc-pick { position: absolute; inset: 0; z-index: 2; background: var(--bg); color: var(--text); padding: calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 16px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+:root .gc-pick-head { display: flex; align-items: center; justify-content: space-between; font-size: 20px; font-weight: 700; }
+:root .gc-pick-head .gc-btn { background: var(--card2); color: var(--text); }
+:root .gc-pick-sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+:root .gc-pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+:root .gc-open svg { color: var(--accent); }
