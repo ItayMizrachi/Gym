@@ -14,12 +14,25 @@ const hasDrop = (e: SessionExercise) => e.sets.some((s) => s.kind === 'drop')
 /** sets that match the plan row's count: warm-ups for a warm-up-only row, work sets otherwise */
 const planSets = (e: SessionExercise, we: Pick<WorkoutExercise, 'warmup'> | null) => (we?.warmup ? warmSets(e) : mainSets(e))
 const warmSets = (e: SessionExercise) => e.sets.filter((s) => s.kind === 'warmup').length
+const warmDone = (e: SessionExercise) => e.sets.filter((s) => s.kind === 'warmup' && s.done).length
+
 /**
- * Warm-ups the lifter added or removed during the workout (compared with what it started with, so automatic
- * warm-ups alone are not a change). Older sessions do not know what they started with: no change.
+ * Warm-ups follow what you actually did, without asking (the owner, 2026-12-08: they are how you warm up, not the
+ * plan's shape). On finishing a workout from a plan, every exercise you logged keeps the number of warm-up sets
+ * you did; a warm-up-only row (light pulldowns before pull ups) keeps its set count. The next workout starts with
+ * them, filled with this time's weights and reps. Exercises you skipped are left alone.
  */
-const warmChanged = (e: SessionExercise, we: Pick<WorkoutExercise, 'warmup'> | null) =>
-  !we?.warmup && e.plan_warmups != null && warmSets(e) !== e.plan_warmups
+export function warmupSync(session: Session, wes: WorkoutExercise[]): WorkoutExercise[] {
+  const out: WorkoutExercise[] = []
+  for (const { e, we } of match(session, wes).pairs) {
+    if (!we || !e.sets.some((s) => s.done)) continue
+    const n = warmDone(e)
+    if (we.warmup) {
+      if (n > 0 && n !== we.sets) out.push({ ...we, sets: n })
+    } else if (n !== (we.warmup_sets ?? 0)) out.push({ ...we, warmup_sets: n })
+  }
+  return out
+}
 
 /** Pair each session exercise with a plan row of the same exercise (in order, each row used once). */
 function match(session: Session, wes: WorkoutExercise[]) {
@@ -44,12 +57,9 @@ export function planChanges(session: Session, wes: WorkoutExercise[], nameOf: (e
       out.push(`Added ${e.name}`)
       continue
     }
+    // warm-up-only rows follow what you did on their own (warmupSync), so they are not a question
     const n = Math.max(1, planSets(e, we))
-    if (n !== we.sets) out.push(`${e.name}: ${n} sets instead of ${we.sets}`)
-    if (warmChanged(e, we)) {
-      const w = warmSets(e)
-      out.push(`${e.name}: ${w ? `${w} warm-up set${w === 1 ? '' : 's'}` : 'no warm-up sets'}`)
-    }
+    if (!we.warmup && n !== we.sets) out.push(`${e.name}: ${n} sets instead of ${we.sets}`)
     if (hasDrop(e) !== we.drop_last) out.push(`${e.name}: ${hasDrop(e) ? 'drop set added' : 'no drop set'}`)
     if (e.rest_sec !== we.rest_sec) out.push(`${e.name}: rest ${fmtRest(e.rest_sec)} instead of ${fmtRest(we.rest_sec)}`)
     if ((e.superset || '') !== (we.superset || '')) out.push(`${e.name}: ${e.superset ? `superset ${e.superset}` : 'no superset'}`)
@@ -87,8 +97,8 @@ export function planUpdate(session: Session, wes: WorkoutExercise[], workoutId: 
       rest_sec: e.rest_sec,
       superset: e.superset || ''
     } as WorkoutExercise
-    // warm-ups before the work sets: kept when the lifter added or removed some, or on a newly added exercise
-    if (!row.warmup && (warmChanged(e, we) || (!we && warmSets(e) > 0))) row.warmup_sets = warmSets(e)
+    // a newly added exercise keeps the warm-ups done with it (existing rows follow warmupSync on finishing)
+    if (!row.warmup && !we && warmSets(e) > 0) row.warmup_sets = warmSets(e)
     return row
   })
   return { save, remove: removed.map((w) => w.id) }

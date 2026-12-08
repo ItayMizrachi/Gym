@@ -6,6 +6,7 @@ import { roundTo } from './format'
 import { suggestProgression } from './progression'
 import { getPrefs } from './prefs'
 import { insertWarmups, warmupSets, warmupStyle, withAutoWarmups } from './warmup'
+import { warmupSync } from './planSync'
 
 const st = () => useStore.getState()
 const userId = () => st().user?.id ?? 'local'
@@ -110,8 +111,6 @@ export function startSessionFromWorkout(workout: Workout): string {
     exercises.push(buildSessionExercise(db, ex, we))
   }
   if (getPrefs().autoWarmup) withAutoWarmups(exercises, db.exercises, (se, ex) => addWarmupSets(se, ex))
-  // remember the warm-ups each exercise started with, so finishing can tell warm-ups the lifter added or removed
-  exercises.forEach((se, i) => (exercises[i] = { ...se, plan_warmups: se.sets.filter((s) => s.kind === 'warmup').length }))
   const session: Session = {
     id: uid(),
     user_id: userId(),
@@ -164,6 +163,11 @@ export function addExerciseToSession(sessionId: string, exercise: Exercise) {
 export function finishSession(sessionId: string) {
   const s = st().db.sessions.find((x) => x.id === sessionId)
   if (!s) return
+  // the plan keeps the warm-ups you did, whether or not you let the plan follow the rest of this workout
+  if (s.workout_id) {
+    const wes = st().db.workout_exercises.filter((w) => w.workout_id === s.workout_id)
+    for (const row of warmupSync(s, wes)) st().save('workout_exercises', row)
+  }
   // drop empty planned rows so history stays clean
   const exercises = s.data.exercises
     .map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) }))

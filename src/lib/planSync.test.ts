@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { planChanges, planUpdate } from './planSync'
+import { planChanges, planUpdate, warmupSync } from './planSync'
 import type { Session, SessionExercise, SessionSet, SetKind, WorkoutExercise } from './types'
 
 const set = (kind: SetKind = 'work', done = false): SessionSet => ({ id: Math.random().toString(36), kind, weight: 50, reps: 8, done, done_at: null })
@@ -71,26 +71,35 @@ describe('planUpdate', () => {
   })
 })
 
-describe('warm-up sets and the plan', () => {
-  it('warm-ups the lifter added are a plan change and are saved on the row', () => {
-    const s = session([se('a', ['warmup', 'warmup', 'work', 'work', 'work'], { plan_warmups: 0 }), se('b', ['work', 'work', 'work'], { plan_warmups: 0 })])
-    expect(planChanges(s, plan, name)).toEqual(['A: 2 warm-up sets'])
-    const { save } = planUpdate(s, plan, 'w', 'u')
-    expect(save.map((r) => [r.exercise_id, r.sets, r.warmup_sets])).toEqual([
-      ['a', 3, 2],
-      ['b', 3, undefined]
+describe('warm-up sets follow what you did (warmupSync)', () => {
+  const done = (kinds: SetKind[], doneCount = kinds.length) => kinds.map((k, i) => ({ ...set(k), done: i < doneCount }))
+  it('warm-ups are never a question at the finish', () => {
+    const s = session([se('a', ['warmup', 'warmup', 'work', 'work', 'work']), se('b', ['work', 'work', 'work'])])
+    expect(planChanges(s, plan, name)).toEqual([])
+  })
+  it('keeps the number of warm-up sets done, adding or removing, on exercises you logged', () => {
+    const rows = [we('1', 'a', 0, { warmup_sets: 2 }), we('2', 'b', 1), we('3', 'c', 2, { warmup_sets: 1 })]
+    const s = session([
+      se('a', [], { sets: done(['warmup', 'work', 'work']) }), // 2 → 1
+      se('b', [], { sets: done(['warmup', 'warmup', 'warmup', 'work']) }), // 0 → 3
+      se('c', [], { sets: done(['warmup', 'work'], 0) }) // skipped: left alone
+    ])
+    expect(warmupSync(s, rows).map((r) => [r.exercise_id, r.warmup_sets])).toEqual([
+      ['a', 1],
+      ['b', 3]
     ])
   })
-  it('automatic warm-ups alone are not a change; removing planned ones is', () => {
-    const auto = session([se('a', ['warmup', 'work', 'work', 'work'], { plan_warmups: 1 }), se('b', ['work', 'work', 'work'], { plan_warmups: 0 })])
-    expect(planChanges(auto, plan, name)).toEqual([])
-    const fewer = session([se('a', ['work', 'work', 'work'], { plan_warmups: 2 }), se('b', ['work', 'work', 'work'], { plan_warmups: 0 })])
-    const rows = [we('1', 'a', 0, { warmup_sets: 2 }), we('2', 'b', 1)]
-    expect(planChanges(fewer, rows, name)).toEqual(['A: no warm-up sets'])
-    expect(planUpdate(fewer, rows, 'w', 'u').save[0].warmup_sets).toBe(0)
+  it('a warm-up-only row keeps its set count; planned warm-ups left undone do not count', () => {
+    const rows = [we('1', 'lat', 0, { warmup: true, sets: 2 }), we('2', 'a', 1, { warmup_sets: 2, sets: 1 })]
+    const s = session([se('lat', [], { sets: done(['warmup', 'warmup', 'warmup']) }), se('a', [], { sets: done(['warmup', 'warmup', 'work'], 1).map((x, i) => (i === 2 ? { ...x, done: true } : x)) })])
+    expect(planChanges(s, rows, name)).toEqual([])
+    expect(warmupSync(s, rows).map((r) => [r.exercise_id, r.sets, r.warmup_sets])).toEqual([
+      ['lat', 3, undefined],
+      ['a', 1, 1]
+    ])
   })
   it('an added exercise with warm-ups only becomes a warm-up row with that many sets', () => {
-    const s = session([se('lat', ['warmup', 'warmup', 'warmup']), se('a', ['work', 'work', 'work'], { plan_warmups: 0 }), se('b', ['work', 'work', 'work'], { plan_warmups: 0 })])
+    const s = session([se('lat', ['warmup', 'warmup', 'warmup']), se('a', ['work', 'work', 'work']), se('b', ['work', 'work', 'work'])])
     expect(planChanges(s, plan, name)).toEqual(['Added LAT'])
     const lat = planUpdate(s, plan, 'w', 'u').save[0]
     expect([lat.exercise_id, lat.warmup, lat.sets, lat.warmup_sets]).toEqual(['lat', true, 3, undefined])
