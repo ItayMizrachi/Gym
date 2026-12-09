@@ -1,7 +1,7 @@
 import { Component, ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { t as tr } from '../lib/i18n'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Dumbbell, TrendingUp, History, Scale, Settings, Check, SkipForward, Play, Trophy, Users, ChevronDown } from 'lucide-react'
+import { Dumbbell, TrendingUp, History, Scale, Settings, Check, SkipForward, Play, Trophy, Users, ChevronDown, AlertTriangle, Target } from 'lucide-react'
 import '../styles/coach.css'
 import { useStore } from '../lib/store'
 import { Skeleton, SkeletonList } from './ui'
@@ -258,20 +258,15 @@ function Toasts({ inSession }: { inSession: boolean }) {
         return (
           <div
             key={t.id}
-            className={`toast ${t.kind}${t.kind === 'pr' ? ' has-ico' : ''}${leaving.includes(t.id) ? ' leaving' : ''}`}
+            className={`toast ${t.kind} has-ico${t.kind === 'info' ? ' ok' : ''}${leaving.includes(t.id) ? ' leaving' : ''}`}
             {...drag(t.id)}
             title={tr("Swipe or tap to dismiss")}
           >
-            {t.kind === 'pr' ? (
-              <>
-                <span className="toast-ico" aria-hidden>
-                  <Trophy size={18} />
-                </span>
-                <div className="grow">{body}</div>
-              </>
-            ) : (
-              body
-            )}
+            {/* every toast has a small icon: a record's trophy, a warning, a near-record target, or a tick */}
+            <span className="toast-ico" aria-hidden>
+              {t.kind === 'pr' ? <Trophy size={18} /> : t.kind === 'error' ? <AlertTriangle size={17} /> : t.kind === 'near' ? <Target size={17} /> : <Check size={17} strokeWidth={2.6} />}
+            </span>
+            <div className="grow">{body}</div>
           </div>
         )
       })}

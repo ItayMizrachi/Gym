@@ -270,3 +270,24 @@
 :root .set-lang { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding-top: 10px; padding-bottom: 10px; }
 :root .set-lang h2 { margin: 0; }
 :root .set-lang .seg button { padding-inline: 14px; min-height: 36px; }
+
+/* ---------- toasts: an iOS-like banner, colour only in the icon (and the title of a record) ---------- */
+:root .toast,
+:root .toast.pr,
+:root .toast.near,
+:root .toast.error,
+:root .toast.ok,
+:root .toast.success {
+  background: var(--card3);
+  border: 0;
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+:root .toast .t { font-size: 15px; }
+:root .toast .t + * { color: var(--text-2); font-size: 14px; }
+:root .toast.near .toast-ico { background: var(--blue-soft); color: var(--blue-text); }
+:root .toast.error .toast-ico { background: var(--danger-soft); color: var(--danger-text); }
+:root .toast.error .t { color: var(--danger-text); }
+:root .toast.ok .toast-ico,
+:root .toast.success .toast-ico { background: var(--ok-soft); color: var(--ok); }
