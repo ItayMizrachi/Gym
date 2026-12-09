@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { FilterPill } from './Library'
 import { t as tr, tm } from '../lib/i18n'
 import { ArrowLeft, Check, Plus, RotateCw, Search, X } from 'lucide-react'
 import { useStore } from '../lib/store'
@@ -156,26 +157,12 @@ export function FilterChips({
   setMuscle: (m: string) => void
   setEq: (m: string) => void
 }) {
+  // the same two filter buttons as on the Exercises page (Muscle ▾, Equipment ▾), not two long rows of chips
+  if (muscles.length < 2 && equipment.length < 2) return null
   return (
-    <div className="xp-filters">
-      {muscles.length > 1 && (
-        <div className="chips" role="group" aria-label={tr("Muscle group")}>
-          {['All', ...muscles].map((m) => (
-            <button key={m} aria-pressed={muscle === m} className={`chip${m === 'All' ? ' any' : ''}${muscle === m ? ' active' : ''}`} onClick={() => setMuscle(muscle === m && m !== 'All' ? 'All' : m)}>
-              {m === 'All' ? tr('All muscles') : tm(m)}
-            </button>
-          ))}
-        </div>
-      )}
-      {equipment.length > 1 && (
-        <div className="chips" role="group" aria-label={tr("Equipment")}>
-          {['All', ...equipment].map((m) => (
-            <button key={m} aria-pressed={eq === m} className={`chip${m === 'All' ? ' any' : ''}${eq === m ? ' active' : ''}`} onClick={() => setEq(eq === m && m !== 'All' ? 'All' : m)}>
-              {m === 'All' ? tr('All equipment') : tm(m)}
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="xp-filters xp-pills">
+      {muscles.length > 1 && <FilterPill label={tr('Muscle')} allLabel="All muscles" value={muscle} options={muscles} onChange={setMuscle} />}
+      {equipment.length > 1 && <FilterPill label={tr('Equipment')} allLabel="All equipment" value={eq} options={equipment} onChange={setEq} />}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { ReactNode, useMemo, useState } from 'react'
-import { t as tr } from '../lib/i18n'
+import { t as tr, tm } from '../lib/i18n'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronDown, ChevronRight, Dumbbell, Play, Plus } from 'lucide-react'
 import { useStore } from '../lib/store'
@@ -70,7 +70,7 @@ export function FilterPill({
   return (
     <>
       <button className={`lib-pill ${on ? 'on' : ''}`} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${label}: ${on ? value : 'any'}`}>
-        {on ? value : label}
+        {on ? tm(value) : label}
         <ChevronDown size={16} aria-hidden />
       </button>
       {open && (
@@ -88,7 +88,7 @@ export function FilterPill({
                 }}
               >
                 <span className="grow title" style={{ fontWeight: value === o ? 600 : 500 }}>
-                  {o === 'All' ? allLabel : o}
+                  {o === 'All' ? tr(allLabel) : tm(o)}
                 </span>
                 {value === o && <Check size={20} color="var(--accent)" aria-hidden />}
               </button>

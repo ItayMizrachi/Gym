@@ -262,3 +262,6 @@
 :root .prof-seg > .seg button { padding-inline: 10px; font-size: 14px; }
 :root .prof-range { margin: 0; flex: none; }
 :root .prof-range .seg button { padding-inline: 8px; }
+
+/* picker filters: two pills in a row, like the Exercises page */
+:root .xp-filters.xp-pills { flex-direction: row; gap: 8px; }
