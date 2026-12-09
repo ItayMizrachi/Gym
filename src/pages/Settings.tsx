@@ -172,16 +172,16 @@ export default function SettingsPage() {
       {repo?.mode === 'cloud' && !coaching && <CoachSettings />}
       {repo?.mode === 'cloud' && !coaching && <SuggestedExercises />}
 
-      <section className="card stack" aria-label={t("Language")}>
+      {/* one row: the label and a compact switch, not a whole card with a full-width bar */}
+      <section className="card set-lang" aria-label={t("Language")}>
         <h2>{t('Language')}</h2>
-        <div className="seg block set-seg" role="group" aria-label={t("Language")}>
+        <div className="seg set-seg" role="group" aria-label={t("Language")}>
           {(['en', 'he'] as const).map((l) => (
             <button key={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => lang !== l && setLang(l)}>
               {l === 'en' ? 'English' : 'עברית'}
             </button>
           ))}
         </div>
-        {lang === 'he' && <div className="small muted">{t('Some screens are still in English.')}</div>}
       </section>
 
       {group(

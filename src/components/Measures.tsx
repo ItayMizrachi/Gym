@@ -240,22 +240,25 @@ export function MeasuresCard({ metrics, onLog }: { metrics: Metric[]; onLog: () 
           ) : (
             <div className="small muted">{tr("Log it again next month to see a trend.")}</div>
           )}
+          {/* only when there is something to compare: a single measurement shows no empty dashes */}
+          {(d.vsDays != null || d.sinceFirst != null) && (
           <div className="delta-row ms-deltas">
             <div>
               <div className="kpi">
                 {fmtDelta(d.vsDays)}
                 {d.vsDays != null && <span className="delta-u">{info.unit}</span>}
               </div>
-              <div className="l">vs 30 days ago</div>
+              <div className="l">{tr('vs 30 days ago')}</div>
             </div>
             <div>
               <div className="kpi">
                 {fmtDelta(d.sinceFirst)}
                 {d.sinceFirst != null && <span className="delta-u">{info.unit}</span>}
               </div>
-              <div className="l">since {d.first ? fmtDate(d.first.date) : 'first'}</div>
+              <div className="l">{d.first ? tr('since {d}', { d: fmtDate(d.first.date) }) : tr('since first')}</div>
             </div>
           </div>
+          )}
         </>
       )}
       {guide && <MeasureGuide onClose={() => setGuide(false)} initial={key ?? 'waist'} />}

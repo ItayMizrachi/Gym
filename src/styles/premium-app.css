@@ -265,3 +265,8 @@
 
 /* picker filters: two pills in a row, like the Exercises page */
 :root .xp-filters.xp-pills { flex-direction: row; gap: 8px; }
+
+/* Settings: language as one row */
+:root .set-lang { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding-top: 10px; padding-bottom: 10px; }
+:root .set-lang h2 { margin: 0; }
+:root .set-lang .seg button { padding-inline: 14px; min-height: 36px; }

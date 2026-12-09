@@ -36,13 +36,20 @@ function Art({ step }: { step: number }) {
   if (step === 1)
     return (
       <svg viewBox="0 0 160 100" className="wl-art" aria-hidden>
+        {/* the set table as it looks now: a plain set number, filled fields, the logged row green, the next one lifted */}
         {[0, 1].map((i) => (
-          <g key={i} transform={`translate(10 ${18 + i * 38})`}>
-            <circle cx="14" cy="14" r="12" fill={i ? 'var(--bg2)' : 'var(--chalk-plate)'} stroke="var(--chalk-plate)" strokeWidth="3" />
-            <rect x="36" y="2" width="44" height="24" rx="5" fill="var(--bg2)" stroke="var(--line-strong)" />
-            <rect x="86" y="2" width="30" height="24" rx="5" fill="var(--bg2)" stroke="var(--line-strong)" />
-            <rect x="122" y="2" width="26" height="24" rx="5" fill={i ? 'var(--card2)' : 'var(--ok)'} />
-            {!i && <path d="M129 14l4 4 8-8" stroke="var(--ok-ink)" strokeWidth="3" fill="none" />}
+          <g key={i} transform={`translate(6 ${16 + i * 38})`}>
+            <rect x="0" y="-3" width="148" height="30" rx="7" fill={i ? 'var(--card2)' : 'var(--ok-soft)'} />
+            <text x="12" y="17" fontSize="13" fontWeight="700" fill={i ? 'var(--text)' : 'var(--text-2)'} fontFamily="inherit">
+              {i + 1}
+            </text>
+            <rect x="32" y="2" width="44" height="20" rx="5" fill={i ? 'var(--card3)' : 'transparent'} />
+            <rect x="82" y="2" width="30" height="20" rx="5" fill={i ? 'var(--card3)' : 'transparent'} />
+            <rect x="44" y="10" width="20" height="4" rx="2" fill="var(--text-2)" />
+            <rect x="89" y="10" width="14" height="4" rx="2" fill={i ? 'var(--faint)' : 'var(--text-2)'} />
+            <rect x="118" y="2" width="24" height="20" rx="5" fill={i ? 'var(--card3)' : 'var(--ok)'} stroke={i ? 'var(--accent-line)' : 'none'} />
+            {!i && <path d="M124 12l4 4 8-8" stroke="var(--ok-ink)" strokeWidth="2.6" fill="none" />}
+            {!!i && <path d="M124 12l4 4 8-8" stroke="var(--accent)" strokeWidth="2.2" fill="none" />}
           </g>
         ))}
       </svg>
