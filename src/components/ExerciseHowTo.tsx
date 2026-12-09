@@ -70,7 +70,7 @@ export function HowToCard({ id }: { id: string }) {
   // folded to its title: the steps are there when you want them, not between you and your records
   const [open, setOpen] = useState(false)
   return (
-    <div className="card stack">
+    <div className="card stack fold-card">
       <button className="set-fold" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="grow set-fold-t">{tr("How to do it")}</span>
         <ChevronDown size={18} aria-hidden className="muted" style={{ transform: open ? 'rotate(180deg)' : undefined }} />

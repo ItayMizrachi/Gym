@@ -104,7 +104,8 @@ export default function Profile() {
 
           <div className="card">
             <div className="prof-seg">
-              <div className="seg block" role="tablist" aria-label={tr("What to show")}>
+              {/* one row: what to show on the left, the range on the right */}
+              <div className="seg" role="tablist" aria-label={tr("What to show")}>
                 {METRICS.map((m) => (
                   <button key={m.id} className={metric === m.id ? 'on' : ''} onClick={() => setMetric(m.id)} aria-pressed={metric === m.id}>
                     {tr(m.label)}
@@ -113,7 +114,6 @@ export default function Profile() {
               </div>
               {/* the range is secondary: a small control on its own line, not a second full-width bar */}
               <div className="prof-range">
-                <span className="small muted">{tr(RANGES.find((r) => r.id === range)?.label ?? '')}</span>
                 <div className="seg sm" role="tablist" aria-label={tr("Time range")}>
                   {RANGES.map((r) => (
                     <button key={r.id} className={range === r.id ? 'on' : ''} onClick={() => setRange(r.id)} aria-pressed={range === r.id} aria-label={tr(r.label)}>

@@ -216,38 +216,6 @@ function MyExerciseDetail({ id }: { id: string | undefined }) {
         </div>
       )}
 
-      {libId && <HowToCard id={libId} />}
-
-      {/* empty setup notes are one line; written ones stay open */}
-      <div className="card stack">
-        <button className="set-fold" aria-expanded={setupShown} onClick={() => setSetupOpen(!setupShown)}>
-          <span className="grow set-fold-t">{tr('Setup & cues')}</span>
-          <ChevronDown size={18} aria-hidden className="muted" style={{ transform: setupShown ? 'rotate(180deg)' : undefined }} />
-        </button>
-        {setupShown && (
-        <>
-        <label className="field">
-          {tr("Machine setup (seat, pads, pin, grip)")}
-          <textarea
-            className="textarea"
-            placeholder="e.g. Seat 4, back pad 3, handles on the lower position"
-            value={ex.setup}
-            onChange={(e) => upd({ setup: e.target.value })}
-          />
-        </label>
-        <label className="field">
-          Notes &amp; cues
-          <textarea
-            className="textarea"
-            placeholder="What is it, how to do it, what to feel…"
-            value={ex.notes}
-            onChange={(e) => upd({ notes: e.target.value })}
-          />
-        </label>
-        </>
-        )}
-      </div>
-
       {recent.length > 0 && (
         <section>
           <div className="section-label">{tr("Recent sessions")}</div>
@@ -280,8 +248,41 @@ function MyExerciseDetail({ id }: { id: string | undefined }) {
         </section>
       )}
 
+      {/* How to do it, Setup & cues and Edit exercise: one grouped list of fold-outs */}
+      {libId && <HowToCard id={libId} />}
+
+      {/* empty setup notes are one line; written ones stay open */}
+      <div className="card stack fold-card">
+        <button className="set-fold" aria-expanded={setupShown} onClick={() => setSetupOpen(!setupShown)}>
+          <span className="grow set-fold-t">{tr('Setup & cues')}</span>
+          <ChevronDown size={18} aria-hidden className="muted" style={{ transform: setupShown ? 'rotate(180deg)' : undefined }} />
+        </button>
+        {setupShown && (
+        <>
+        <label className="field">
+          {tr("Machine setup (seat, pads, pin, grip)")}
+          <textarea
+            className="textarea"
+            placeholder="e.g. Seat 4, back pad 3, handles on the lower position"
+            value={ex.setup}
+            onChange={(e) => upd({ setup: e.target.value })}
+          />
+        </label>
+        <label className="field">
+          Notes &amp; cues
+          <textarea
+            className="textarea"
+            placeholder="What is it, how to do it, what to feel…"
+            value={ex.notes}
+            onChange={(e) => upd({ notes: e.target.value })}
+          />
+        </label>
+        </>
+        )}
+      </div>
+
       {/* name, muscle, rest, what you record, equipment and delete: folded into one line */}
-      <div className="card stack">
+      <div className="card stack fold-card">
         <button className="set-fold" aria-expanded={editOpen} onClick={() => setEditOpen((v) => !v)}>
           <span className="grow set-fold-t">{tr('Edit exercise')}</span>
           <ChevronDown size={18} aria-hidden className="muted" style={{ transform: editOpen ? 'rotate(180deg)' : undefined }} />

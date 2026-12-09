@@ -245,3 +245,20 @@
 
 /* editor: the light sets' rep range, two fields under the heavy/light switch */
 :root .we-grid.we-light { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- exercise page: How to do it, Setup & cues and Edit exercise as one grouped list ---------- */
+:root .fold-card + .fold-card { margin-top: calc(-1 * var(--s4)); border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+:root .fold-card:has(+ .fold-card) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+:root .fold-card { padding-top: 4px; padding-bottom: 4px; }
+:root .fold-card > .set-fold { min-height: 52px; }
+:root .fold-card .set-fold-t { font-size: 16px; font-weight: 600; }
+/* the best set: a soft yellow tile without an outline (the number in yellow says it is the record) */
+:root .pr-hero .stat.gold { border-color: transparent; background: var(--accent-soft); }
+:root .pr-hero .stat { border-color: transparent; background: var(--card2); }
+
+/* ---------- Progress chart: what to show and the range in one row ---------- */
+:root .prof-seg { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; margin-bottom: var(--s3); }
+:root .prof-seg > .seg { flex: 0 1 auto; min-width: 0; }
+:root .prof-seg > .seg button { padding-inline: 10px; font-size: 14px; }
+:root .prof-range { margin: 0; flex: none; }
+:root .prof-range .seg button { padding-inline: 8px; }
