@@ -242,3 +242,6 @@
 :root .gc-pick-sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
 :root .gc-pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 :root .gc-open svg { color: var(--accent); }
+
+/* editor: the light sets' rep range, two fields under the heavy/light switch */
+:root .we-grid.we-light { grid-template-columns: repeat(2, minmax(0, 1fr)); }

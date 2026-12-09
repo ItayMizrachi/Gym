@@ -225,6 +225,39 @@ export default function WorkoutEditor() {
                 <Toggle blue label={tr("Drop set at the end")} on={we.drop_last} onChange={(v) => patch(we, { drop_last: v })} />
               </div>
             </div>
+            {/* a 2-set style plan: the first set heavy with fewer reps, the rest lighter with more reps */}
+            {!we.warmup && !timed && (
+              <>
+                <Toggle
+                  label={tr('First set heavy, the rest light')}
+                  on={!!we.efforts?.some((x) => x)}
+                  onChange={(v) =>
+                    patch(
+                      we,
+                      v
+                        ? {
+                            efforts: Array.from({ length: Math.max(1, we.sets) }, (_, i) => (i === 0 ? 'heavy' : 'light')),
+                            light_rep_min: we.light_rep_min ?? we.rep_max,
+                            light_rep_max: we.light_rep_max ?? we.rep_max + 4
+                          }
+                        : { efforts: null }
+                    )
+                  }
+                />
+                {!!we.efforts?.some((x) => x) && (
+                  <div className="we-grid we-light">
+                    <label className="field">
+                      {tr('Light: reps from')}
+                      <NumInput decimal={false} value={we.light_rep_min ?? we.rep_min} onChange={(n) => patch(we, { light_rep_min: Math.round(n ?? 0) })} />
+                    </label>
+                    <label className="field">
+                      {tr('Light: reps to')}
+                      <NumInput decimal={false} value={we.light_rep_max ?? we.rep_max} onChange={(n) => patch(we, { light_rep_max: Math.round(n ?? 0) })} />
+                    </label>
+                  </div>
+                )}
+              </>
+            )}
             <Toggle label={tr('Warm-up only (not counted)')} on={!!we.warmup} onChange={(v) => patch(we, { warmup: v })} />
             <div className="field">
               {tr('Superset')}

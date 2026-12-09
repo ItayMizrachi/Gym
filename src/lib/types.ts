@@ -1,6 +1,8 @@
 import type { Progression } from './progression'
 
 export type SetKind = 'warmup' | 'work' | 'drop' | 'failure'
+/** how hard a work set is meant to be, for programs with a heavy set then lighter ones (e.g. a 2-set method) */
+export type Effort = 'heavy' | 'light'
 
 export interface Exercise {
   id: string
@@ -61,6 +63,11 @@ export interface WorkoutExercise {
   warmup?: boolean
   /** warm-up sets before the work sets: follows the warm-ups you did last time (planSync.warmupSync); weights and reps come from last time */
   warmup_sets?: number
+  /** effort of each work set, in order (e.g. ['heavy', 'light']); missing = all normal */
+  efforts?: (Effort | null)[] | null
+  /** rep range of the light sets (rep_min / rep_max are the heavy or normal sets') */
+  light_rep_min?: number | null
+  light_rep_max?: number | null
 }
 
 export interface SessionSet {
@@ -74,6 +81,8 @@ export interface SessionSet {
   rpe?: number | null
   /** seconds, for 'time' tracked exercises (plank, cardio, warm-up) */
   time_sec?: number | null
+  /** heavy or light work set (missing = normal) */
+  effort?: Effort | null
 }
 
 export interface SessionExercise {
@@ -89,6 +98,9 @@ export interface SessionExercise {
   progression?: Progression | null
   /** which of two machines (Exercise.machines): '' or missing = machine 1, '2' = machine 2 */
   machine?: string
+  /** rep range of the light sets, when the plan has heavy and light sets */
+  light_rep_min?: number | null
+  light_rep_max?: number | null
 }
 
 export interface Session {

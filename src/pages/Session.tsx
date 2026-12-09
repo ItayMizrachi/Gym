@@ -7,7 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeftRight, Keyboard, Flame, GripVertical, Timer, Check, ChevronDown, ChevronLeft, ChevronUp, Disc, MoreHorizontal, Plus, Flag, Trash2, TrendingUp, HelpCircle, Play, Square, Trophy, Calculator, Repeat, StickyNote, Info, Link2, Pause } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { beep } from '../lib/beep'
-import { Exercise, Session, SessionExercise, SessionSet, SetKind, Tracking, trackingOf } from '../lib/types'
+import { Effort, Exercise, Session, SessionExercise, SessionSet, SetKind, Tracking, trackingOf } from '../lib/types'
 import { clockFromDigits, fmtTime, missingForLog, parseTime, prevLabel, setLabel } from '../lib/tracking'
 import { addExerciseToSession, replaceExerciseInSession, addWarmupSets, discardSession, finishSession, newSet, toggleProgression } from '../lib/actions'
 import { evaluateSet, lastPerformance, priorSets, recordsFor, repsForPR, SetRec, e1rm } from '../lib/pr'
@@ -43,7 +43,22 @@ const KIND_INFO: Record<SetKind, { t: string; tag: string; d: string }> = {
 }
 
 /** Tap a set number: choose its type, or remove the row. */
-function SetTypeSheet({ set, label, onPick, onRemove, onClose }: { set: SessionSet; label: string; onPick: (k: SetKind) => void; onRemove: () => void; onClose: () => void }) {
+function SetTypeSheet({
+  set,
+  label,
+  onPick,
+  onEffort,
+  onRemove,
+  onClose
+}: {
+  set: SessionSet
+  label: string
+  onPick: (k: SetKind) => void
+  onEffort: (e: Effort | null) => void
+  onRemove: () => void
+  onClose: () => void
+}) {
+  const counts = set.kind === 'work' || set.kind === 'failure'
   return (
     <Sheet title={label} onClose={onClose}>
       {/* one grouped list like the exercise options; the type marks look like they do in the set table */}
@@ -62,6 +77,19 @@ function SetTypeSheet({ set, label, onPick, onRemove, onClose }: { set: SessionS
             </button>
           ))}
         </div>
+        {/* how hard this set is meant to be: a heavy set with fewer reps, or a light one with more */}
+        {counts && (
+          <div className="eff-pick">
+            <div className="eff-pick-t">{t('Effort')}</div>
+            <div className="seg block" role="radiogroup" aria-label={t('Effort')}>
+              {([null, 'heavy', 'light'] as (Effort | null)[]).map((e) => (
+                <button key={e ?? 'normal'} role="radio" aria-checked={(set.effort ?? null) === e} className={(set.effort ?? null) === e ? 'on' : ''} onClick={() => onEffort(e)}>
+                  {t(e === 'heavy' ? 'Heavy' : e === 'light' ? 'Light' : 'Normal')}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <button className="btn ghost danger-text" onClick={onRemove}>
           <Trash2 size={16} aria-hidden /> {t("Remove set")}
         </button>
@@ -553,7 +581,13 @@ function ExerciseCard({
   const firstTime = !last && prior.length === 0 && tracking !== 'time'
   // rest has its own button on the card, so the line under the name is just the target
   const nextTodoId = se.sets.find((x) => !x.done)?.id
-  const plan = tracking !== 'time' && se.rep_min && se.rep_max ? t('{a}–{b} reps', { a: se.rep_min, b: se.rep_max }) : t(tracking === 'time' ? 'Timed' : 'Reps')
+  const hasLight = se.sets.some((x) => x.effort === 'light') && se.light_rep_min && se.light_rep_max
+  const plan =
+    tracking !== 'time' && se.rep_min && se.rep_max
+      ? hasLight
+        ? t('{a}–{b} · light {c}–{d}', { a: se.rep_min, b: se.rep_max, c: se.light_rep_min!, d: se.light_rep_max! })
+        : t('{a}–{b} reps', { a: se.rep_min, b: se.rep_max })
+      : t(tracking === 'time' ? 'Timed' : 'Reps')
   const hasNotes = !!(se.note || lastNote || ex?.setup)
   const prog = se.progression
   // a finished exercise folds to one quiet line: how many sets and the volume moved (or each set when there is no weight)
@@ -750,8 +784,12 @@ function ExerciseCard({
         {se.sets.map((s, i) => {
           // (the next set to do is the only one with a record hint)
           // "Prev" = the same kind of set from last time (so a new warm-up row does not shift everything by one)
-          const kindIdx = se.sets.slice(0, i).filter((x) => x.kind === s.kind).length
-          const prev = last?.sets.filter((x) => x.kind === s.kind)[kindIdx]
+          const byEffort = !!s.effort && !!last?.sets.some((x) => x.effort)
+          const same = (x: SessionSet) => x.kind === s.kind && (!byEffort || (x.effort ?? null) === (s.effort ?? null))
+          const kindIdx = se.sets.slice(0, i).filter(same).length
+          const prev = last?.sets.filter(same)[kindIdx]
+          // the light sets have their own rep range
+          const repLo = s.effort === 'light' ? (se.light_rep_min ?? se.rep_min) : se.rep_min
           // one PR hint per exercise: on the next set still to do
           const nextUndone = se.sets.findIndex((x) => !x.done && ELIGIBLE.has(x.kind))
           const need = i === nextUndone && tracking !== 'time' ? repsForPR(runningPrior(s.id), s.weight) : null
@@ -773,6 +811,7 @@ function ExerciseCard({
                   aria-label={`Set ${setNo}, ${KIND_INFO[s.kind].t.toLowerCase()}. Change type or remove`}
                 >
                   {s.kind === 'work' ? workNo(i) : s.kind === 'failure' ? 'F' : s.kind === 'drop' ? 'D' : 'W'}
+                  {s.effort && (s.kind === 'work' || s.kind === 'failure') && <span className={`effort ${s.effort}`}>{t(s.effort === 'heavy' ? 'heavy' : 'light')}</span>}
                 </button>
                 <div className="prev" {...hold}>{prevLabel(prev, tracking)}</div>
                 {tracking === 'time' ? (
@@ -810,7 +849,7 @@ function ExerciseCard({
                     id: `${s.id}:reps`,
                     kind: 'reps',
                     value: s.reps,
-                    placeholder: prev?.reps ?? (se.rep_min || null),
+                    placeholder: prev?.reps ?? (repLo || null),
                     label: `Set ${setNo} · reps`,
                     onChange: (n) => patchSet(s.id, { reps: n == null ? null : Math.round(n) })
                   }}
@@ -818,7 +857,7 @@ function ExerciseCard({
                   native={<NumInput
                     value={s.reps}
                     decimal={false}
-                    placeholder={prev?.reps != null ? String(prev.reps) : se.rep_min ? String(se.rep_min) : ''}
+                    placeholder={prev?.reps != null ? String(prev.reps) : repLo ? String(repLo) : ''}
                     onChange={(n) => patchSet(s.id, { reps: n == null ? null : Math.round(n) })}
                     ariaLabel="Reps"
                     className={tracking === 'reps' ? 'num span2' : 'num'}
@@ -826,7 +865,7 @@ function ExerciseCard({
                 />
                 </>
                 )}
-                <button className="check" onClick={() => toggleDone(s, prev?.reps ?? (se.rep_min || null))} aria-label={s.done ? 'Undo set' : 'Log set'}>
+                <button className="check" onClick={() => toggleDone(s, prev?.reps ?? (repLo || null))} aria-label={s.done ? 'Undo set' : 'Log set'}>
                   <Check size={20} />
                 </button>
               </div>
@@ -932,6 +971,7 @@ function ExerciseCard({
             patchSet(kindFor, { kind }, true)
             setKindFor(null)
           }}
+          onEffort={(effort) => patchSet(kindFor, { effort }, true)}
           onRemove={() => {
             mutate((e) => ({ ...e, sets: e.sets.filter((x) => x.id !== kindFor) }), true)
             setKindFor(null)

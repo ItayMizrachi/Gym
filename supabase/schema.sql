@@ -662,3 +662,8 @@ notify pgrst, 'reload schema';
 alter table public.workout_exercises add column if not exists warmup_sets integer;
 
 notify pgrst, 'reload schema';
+
+-- 2026-12-09: heavy / light work sets (e.g. the 2-set method: a heavy set, then a lighter one with more reps)
+alter table public.workout_exercises add column if not exists efforts text[];
+alter table public.workout_exercises add column if not exists light_rep_min integer;
+alter table public.workout_exercises add column if not exists light_rep_max integer;

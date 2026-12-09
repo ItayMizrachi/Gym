@@ -15,6 +15,8 @@ export interface Progression {
   reps: number[]
   /** for 'increase': whether the new weight is currently filled in (false after the user tapped undo) */
   applied?: boolean
+  /** set only when the hint is for the heavy (or the light) sets alone */
+  effort?: 'heavy' | 'light'
 }
 
 const WORK = new Set(['work', 'failure'])

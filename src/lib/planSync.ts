@@ -26,10 +26,19 @@ export function warmupSync(session: Session, wes: WorkoutExercise[]): WorkoutExe
   const out: WorkoutExercise[] = []
   for (const { e, we } of match(session, wes).pairs) {
     if (!we || !e.sets.some((s) => s.done)) continue
+    let row: WorkoutExercise = we
     const n = warmDone(e)
     if (we.warmup) {
-      if (n > 0 && n !== we.sets) out.push({ ...we, sets: n })
-    } else if (n !== (we.warmup_sets ?? 0)) out.push({ ...we, warmup_sets: n })
+      if (n > 0 && n !== we.sets) row = { ...row, sets: n }
+    } else if (n !== (we.warmup_sets ?? 0)) row = { ...row, warmup_sets: n }
+    // heavy / light marks follow too: the plan keeps the efforts of this workout's work sets, in order
+    if (!we.warmup) {
+      const marks = e.sets.filter((x) => x.kind === 'work' || x.kind === 'failure').map((x) => x.effort ?? null)
+      const next = marks.some((m) => m) ? marks : null
+      const was = we.efforts?.length ? we.efforts : null
+      if (JSON.stringify(next) !== JSON.stringify(was)) row = { ...row, efforts: next as WorkoutExercise['efforts'] }
+    }
+    if (row !== we) out.push(row)
   }
   return out
 }

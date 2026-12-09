@@ -297,3 +297,12 @@
 :root .wr-pick-t { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 :root .wr-w { width: 26px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--card3); color: var(--text-2); font-size: 12px; font-weight: 750; }
 :root .wr-presets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* heavy / light under the set number (a 2-set program: one heavy set, then lighter ones) */
+:root .ex .kind { flex-direction: column; gap: 1px; line-height: 1; }
+:root .ex .kind .effort { font-size: 10px; font-weight: 650; letter-spacing: 0; }
+:root .ex .kind .effort.heavy { color: var(--text-2); }
+:root .ex .kind .effort.light { color: var(--faint); }
+/* set type sheet: the effort row under the types */
+:root .eff-pick { display: flex; flex-direction: column; gap: 8px; }
+:root .eff-pick-t { font-size: 13px; font-weight: 600; color: var(--muted); }

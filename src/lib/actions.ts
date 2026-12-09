@@ -1,9 +1,9 @@
 import { useStore } from './store'
-import { DB, Exercise, Session, SessionExercise, SessionSet, SetKind, Workout, trackingOf } from './types'
+import { DB, Effort, Exercise, Session, SessionExercise, SessionSet, SetKind, Workout, trackingOf } from './types'
 import { lastPerformance } from './pr'
 import { nowIso, uid } from './uid'
 import { roundTo } from './format'
-import { suggestProgression } from './progression'
+import { Progression, suggestProgression } from './progression'
 import { getPrefs } from './prefs'
 import { insertWarmups, warmupSets, warmupStyle, withAutoWarmups } from './warmup'
 import { warmupSync } from './planSync'
@@ -33,6 +33,9 @@ export function buildSessionExercise(
     note: string
     warmup?: boolean
     warmup_sets?: number
+    efforts?: (Effort | null)[] | null
+    light_rep_min?: number | null
+    light_rep_max?: number | null
   },
   excludeSessionId?: string,
   increment = getPrefs().increment
@@ -44,14 +47,47 @@ export function buildSessionExercise(
     const rows = Array.from({ length: cfg.sets }, (_, i) => newSet('warmup', (lastWarm[i] ?? lastWarm[lastWarm.length - 1])?.weight ?? cfg.weight))
     return { exercise_id: exercise.id, name: exercise.name, rest_sec: cfg.rest_sec, superset: cfg.superset, note: cfg.note, rep_min: cfg.rep_min, rep_max: cfg.rep_max, sets: rows }
   }
-  const progression = suggestProgression(last, cfg.rep_min, cfg.rep_max, increment)
-  const bump = progression?.kind === 'increase' ? progression.delta : 0
   const lastWork = last?.sets.filter((s) => s.kind === 'work' || s.kind === 'failure') ?? []
   const lastDrop = last?.sets.find((s) => s.kind === 'drop')
   const rows: SessionSet[] = []
+  // heavy / light sets: each kind follows its own sets from last time and its own rep range
+  const efforts = cfg.efforts?.length ? cfg.efforts : null
+  const lightRange: [number, number] = [cfg.light_rep_min ?? cfg.rep_min, cfg.light_rep_max ?? cfg.rep_max]
+  let progression: Progression | null
+  const bumpOf: Record<string, number> = {}
+  if (efforts && last && lastWork.some((x) => x.effort)) {
+    const only = (e: Effort) => ({ ...last, sets: last.sets.filter((x) => x.effort === e) })
+    const heavy = suggestProgression(only('heavy'), cfg.rep_min, cfg.rep_max, increment)
+    const light = suggestProgression(only('light'), lightRange[0], lightRange[1], increment)
+    bumpOf.heavy = heavy?.kind === 'increase' ? heavy.delta : 0
+    bumpOf.light = light?.kind === 'increase' ? light.delta : 0
+    // one hint on the card: both, or the one that goes up (heavy first)
+    progression =
+      heavy?.kind === 'increase' && light?.kind === 'increase'
+        ? { ...heavy, reps: [...heavy.reps, ...light.reps] }
+        : heavy?.kind === 'increase'
+          ? { ...heavy, effort: 'heavy' }
+          : light?.kind === 'increase'
+            ? { ...light, effort: 'light' }
+            : heavy ?? light
+  } else {
+    progression = suggestProgression(last, cfg.rep_min, cfg.rep_max, increment)
+    bumpOf.all = progression?.kind === 'increase' ? progression.delta : 0
+  }
+  const seen: Record<string, number> = {}
   for (let i = 0; i < cfg.sets; i++) {
-    const ref = lastWork[i] ?? lastWork[lastWork.length - 1]
-    rows.push(newSet('work', ref ? roundTo(ref.weight + bump, 0.01) : cfg.weight))
+    const effort = efforts ? (i < efforts.length ? efforts[i] : efforts[efforts.length - 1]) ?? undefined : undefined
+    let ref: SessionSet | undefined
+    if (effort) {
+      // the same kind of set last time (the 2nd light set follows last time's 2nd light set)
+      const same = lastWork.filter((x) => x.effort === effort)
+      const k = (seen[effort] = (seen[effort] ?? -1) + 1)
+      ref = same[k] ?? same[same.length - 1]
+    }
+    ref = ref ?? lastWork[i] ?? lastWork[lastWork.length - 1]
+    const bump = effort ? (bumpOf[effort] ?? 0) : (bumpOf.all ?? 0)
+    const row = newSet('work', ref ? roundTo(ref.weight + bump, 0.01) : cfg.weight)
+    rows.push(effort ? { ...row, effort } : row)
   }
   if (cfg.drop_last && cfg.sets > 0) {
     const base = rows[rows.length - 1].weight
@@ -77,6 +113,7 @@ export function buildSessionExercise(
     note: cfg.note,
     rep_min: cfg.rep_min,
     rep_max: cfg.rep_max,
+    ...(efforts ? { light_rep_min: lightRange[0], light_rep_max: lightRange[1] } : {}),
     sets: rows,
     progression
   }
@@ -97,7 +134,8 @@ export function toggleProgression(se: SessionExercise): SessionExercise {
   return {
     ...se,
     progression: { ...p, applied: p.applied === false },
-    sets: se.sets.map((s) => (s.kind === 'work' && !s.done ? { ...s, weight: roundTo(s.weight + sign * p.delta, 0.01) } : s))
+    // a hint for only the heavy (or only the light) sets moves only those
+    sets: se.sets.map((s) => (s.kind === 'work' && !s.done && (!p.effort || s.effort === p.effort) ? { ...s, weight: roundTo(s.weight + sign * p.delta, 0.01) } : s))
   }
 }
 
