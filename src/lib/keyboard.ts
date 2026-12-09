@@ -14,6 +14,8 @@ function isField(el: Element | null): el is HTMLElement {
 
 /** largest fixed-layer drift seen on this device (see pin() below) */
 export const DRIFT_KEY = 'gymlog:drift3'
+/** the last 'stuck keyboard' reading and what a reload did about it (see unstick below) */
+export const STUCK_KEY = 'gymlog:stuck'
 
 export function installKeyboardHelpers() {
   let y0: number | null = null
@@ -116,10 +118,83 @@ export function installKeyboardHelpers() {
       /* ignore */
     }
   }
+  /*
+   * Stuck keyboard (owner's iPhone, iOS 26 installed app, 2026-12-09 reading): with no field focused and no
+   * keyboard, the phone still reported a visible area of 566 of 874 px moved down by 187 px, and the tab bar,
+   * rest player and header were drawn by that stuck area until the app was closed. Closing the app fixes it, so
+   * the app now reloads itself once it sees that state (no field focused for a while, the visible area much
+   * shorter than the screen at the same width). Everything is saved, so a reload loses nothing; at most once a
+   * minute. Each case is recorded with what the reload did, for Settings → 5 taps on "GymLog".
+   */
+  let lastFocusMove = Date.now()
+  document.addEventListener('focusin', () => (lastFocusMove = Date.now()))
+  document.addEventListener('focusout', () => (lastFocusMove = Date.now()))
+  const reading = () => ({
+    inner: window.innerHeight,
+    vvh: Math.round(vv.height),
+    vvw: Math.round(vv.width),
+    innerW: window.innerWidth,
+    vvTop: Math.round(vv.offsetTop),
+    scale: Math.round(vv.scale * 100) / 100,
+    nav: (() => {
+      const r = document.querySelector('.nav')?.getBoundingClientRect()
+      return r ? `${Math.round(r.top)}-${Math.round(r.bottom)}` : null
+    })(),
+    y: Math.round(window.scrollY),
+    at: new Date().toISOString().slice(0, 19)
+  })
+  const isStuck = () =>
+    !isField(document.activeElement) &&
+    Date.now() - lastFocusMove > 1500 &&
+    window.innerHeight - vv.height > 150 &&
+    Math.abs(vv.width - window.innerWidth) < 2
+  const RELOADED = 'gymlog:stuck-reload'
+  // after a reload made for it: was it still stuck?
+  try {
+    const t = Number(sessionStorage.getItem(RELOADED) ?? 0)
+    if (t && Date.now() - t < 30_000) {
+      sessionStorage.removeItem(RELOADED)
+      setTimeout(() => {
+        try {
+          const was = JSON.parse(localStorage.getItem(STUCK_KEY) ?? '{}')
+          localStorage.setItem(STUCK_KEY, JSON.stringify({ ...was, after: { ...reading(), stuck: window.innerHeight - vv.height > 150 } }))
+        } catch {
+          /* ignore */
+        }
+      }, 1500)
+    }
+  } catch {
+    /* ignore */
+  }
+  let stuckT: number | undefined
+  const unstick = () => {
+    window.clearTimeout(stuckT)
+    if (!isStuck()) return
+    // check again a moment later, so a keyboard that is just closing is not taken for a stuck one
+    stuckT = window.setTimeout(() => {
+      if (!isStuck()) return
+      try {
+        const last = Number(localStorage.getItem(RELOADED + ':at') ?? 0)
+        localStorage.setItem(STUCK_KEY, JSON.stringify({ before: reading() }))
+        if (Date.now() - last < 60_000) return
+        localStorage.setItem(RELOADED + ':at', String(Date.now()))
+        sessionStorage.setItem(RELOADED, String(Date.now()))
+      } catch {
+        return
+      }
+      location.reload()
+    }, 1200)
+  }
+
   vv.addEventListener('resize', sync)
   vv.addEventListener('scroll', sync)
   // the pull past the end is over once the page stops: look again then
-  window.addEventListener('scrollend', sync)
+  window.addEventListener('scrollend', () => {
+    sync()
+    unstick()
+  })
+  vv.addEventListener('resize', unstick)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && unstick())
   // the keyboard opens and closes a moment after focus moves: check right away and again once it has settled
   const later = () => {
     sync()

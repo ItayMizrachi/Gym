@@ -9,7 +9,7 @@ import { SuggestedExercises } from '../components/SuggestedExercises'
 import { CoachSettings } from '../components/CoachSettings'
 import '../styles/library.css'
 import { useStore } from '../lib/store'
-import { DRIFT_KEY } from '../lib/keyboard'
+import { DRIFT_KEY, STUCK_KEY } from '../lib/keyboard'
 import { buildStarterPlan } from '../lib/seed'
 import { DB, emptyDB } from '../lib/types'
 import { Confirm, PageHeader, Toggle } from '../components/ui'
@@ -377,19 +377,20 @@ function ScreenInfo() {
     return [
       `screen ${screen.width}x${screen.height}`,
       `inner ${innerWidth}x${innerHeight}`,
-      `visual ${Math.round(visualViewport?.height ?? 0)}`,
+      `visual ${Math.round(visualViewport?.width ?? 0)}x${Math.round(visualViewport?.height ?? 0)} @${Math.round((visualViewport?.scale ?? 1) * 100) / 100}`,
       `100vh+safe ${Math.round(vh)}`,
       `scroller ${Math.round(sc?.top ?? -1)}-${Math.round(sc?.bottom ?? -1)}`,
       `nav ${Math.round(nav?.top ?? -1)}-${Math.round(nav?.bottom ?? -1)}`,
       `standalone ${(navigator as Navigator & { standalone?: boolean }).standalone ?? matchMedia('(display-mode: standalone)').matches}`,
       `vvTop ${Math.round(visualViewport?.offsetTop ?? 0)}`,
-      `drift ${localStorage.getItem(DRIFT_KEY) ?? 'none'}`
+      `drift ${localStorage.getItem(DRIFT_KEY) ?? 'none'}`,
+      `stuck ${localStorage.getItem(STUCK_KEY) ?? 'none'}`
     ].join(' · ')
   }
   return (
     <div className="tiny muted center set-version" onClick={() => setTaps((n) => n + 1)}>
       GymLog
-      {taps >= 5 && <div style={{ marginTop: 6, userSelect: 'text' }}>{info()}</div>}
+      {taps >= 5 && <div style={{ marginTop: 6, userSelect: 'text', overflowWrap: 'anywhere', wordBreak: 'break-all' }}>{info()}</div>}
     </div>
   )
 }
